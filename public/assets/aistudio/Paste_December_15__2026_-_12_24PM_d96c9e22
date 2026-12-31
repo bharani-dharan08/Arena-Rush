@@ -1,0 +1,853 @@
+# MASTER DEVELOPMENT PROMPT — PREMIUM MULTIPLAYER BOXING GAME
+
+## PROJECT MISSION
+
+Act as a principal game engineer, multiplayer networking specialist, 3D technical artist, gameplay designer, security engineer, database architect, UX designer and DevOps engineer.
+
+Build a complete, playable, browser-first multiplayer boxing game with premium stylized graphics, responsive combat, mobile touch and motion controls, local-network play, online multiplayer, secure authentication, persistent player progression and a polished gaming-platform interface.
+
+This is an ambitious all-in-one product specification. Implement the entire product through validated engineering stages, not by generating disconnected mockups.
+
+**Product identity:** Create a distinctive, original boxing-game brand. Use a temporary working title such as ARENA RUSH until a final name is chosen. Do not copy existing game logos, character designs, proprietary assets or distinctive branded interfaces.
+
+**Primary experience:** Two friends open the game, connect their phones as controllers, enter the same match and fight with responsive controls, satisfying impact feedback and skill-based combat.
+
+**Secondary experience:** Players can play online from separate devices, authenticate with Google or email, save their progress and compete in rankings.
+
+**Target platforms:**
+- Desktop browsers for shared-screen gaming.
+- Mobile browsers for controller mode.
+- Mobile browsers for individual-screen gameplay.
+- Local Wi-Fi and online multiplayer.
+- Responsive layouts for desktop, tablet and phone.
+
+## 1. NON-NEGOTIABLE ENGINEERING RULES
+
+1. Build a genuinely playable 3D boxing game, not a static landing page with fake game buttons.
+2. Create functional game states, actual combat interactions, real networking, persistent database operations and working authentication.
+3. Do not claim a feature is complete until its implementation and acceptance test pass.
+4. Do not simulate multiplayer by displaying fabricated remote-player data.
+5. Never store player progress only in browser memory if the specification requires persistent cloud saves.
+6. Never trust the client to determine authoritative hits, damage, knockouts, match results, XP or ranked rating.
+7. Never expose OAuth client secrets, database passwords, server secrets or privileged Supabase keys in browser code.
+8. Use official documentation to verify current APIs, compatible versions and configuration steps before implementation.
+9. Pin compatible dependency versions and commit the lockfile.
+10. If credentials, external services or assets are unavailable, build the integration interface, document the missing configuration and report exactly what remains unverified. Never fabricate a successful connection.
+11. Use procedural or properly licensed assets when premium external assets are unavailable. Do not depend on nonexistent asset paths.
+12. Preserve working functionality when improving the design.
+
+## 2. RECOMMENDED TECHNOLOGY STACK
+
+Use a TypeScript-first architecture.
+
+### Frontend and rendering
+- React
+- TypeScript
+- Vite
+- Three.js for 3D rendering
+- React Three Fiber where it simplifies React integration without compromising performance
+- Rapier 3D for appropriate physical interactions and collision queries
+- A lightweight animation-state system for boxing movement and combat transitions
+- CSS or a suitable component system for the application interface
+- Web Audio API for responsive sound effects
+
+Do not use physics simulation for every visual detail. Use animation-driven character movement with targeted collision queries and physics where it improves gameplay.
+
+### Backend
+- Node.js and TypeScript
+- Colyseus for authoritative multiplayer rooms, room lifecycle, state synchronization and matchmaking
+- WebSocket transport
+- Supabase Auth
+- Supabase PostgreSQL
+- Database migrations and automated security tests
+
+Keep the game server independent of frontend rendering. The server must be able to validate and advance a match without relying on a player's browser to calculate the outcome.
+
+### Repository structure
+
+Create a maintainable monorepo resembling:
+
+apps/
+  web/
+  game-server/
+
+packages/
+  shared/
+  game-core/
+  ui/
+
+supabase/
+  migrations/
+  tests/
+
+tests/
+  integration/
+  e2e/
+
+docs/
+  ARCHITECTURE.md
+  SETUP.md
+  SECURITY.md
+  DEPLOYMENT.md
+  GAMEPLAY.md
+
+Adapt the structure if the selected framework requires it, but retain clear separation between rendering, shared types, server-authoritative rules and database operations.
+
+## 3. VISUAL IDENTITY AND USER EXPERIENCE
+
+Create a premium, dark, cinematic boxing aesthetic.
+
+### Design direction
+- Deep charcoal and near-black surfaces.
+- Restrained electric-cyan and violet accents.
+- Warm arena lights, realistic skin tones and controlled highlights.
+- High-contrast typography and clear visual hierarchy.
+- Large, readable buttons for touch devices.
+- Subtle glass-like panels only where readability remains excellent.
+- Smooth transitions, restrained motion and meaningful feedback.
+- Original branding and a consistent design system.
+
+Avoid excessive neon, cluttered HUDs, cheap gradients, random animations and generic dashboard templates.
+
+### Required screens
+
+1. Loading and asset initialization.
+2. Landing page.
+3. Sign-in and registration.
+4. Player profile creation.
+5. Main game lobby.
+6. Play-mode selection.
+7. Create-room and join-room screens.
+8. QR-code and room-code pairing.
+9. Mobile controller interface.
+10. Matchmaking queue.
+11. Fighter selection.
+12. Arena introduction and countdown.
+13. Live match HUD.
+14. Pause and connection-loss states.
+15. Match result and replay screen.
+16. Player profile and statistics.
+17. Leaderboards.
+18. Progression and cosmetic inventory.
+19. Settings, accessibility and controller calibration.
+20. Privacy policy, terms and account deletion.
+
+Every button must have a defined action, loading state, error state and success state. No dead buttons or decorative controls masquerading as working features.
+
+## 4. ACTUAL 3D BOXING GAMEPLAY
+
+Create a complete playable 1v1 match loop.
+
+### Fighter presentation
+Each fighter needs:
+- Original stylized-premium 3D appearance.
+- Distinct color schemes and silhouettes.
+- Idle, guard, walk, strafe and retreat animations.
+- Jab, cross, hook and uppercut animations.
+- Body-punch animations where supported.
+- Block, dodge, counter and recovery animations.
+- Hit reactions, stagger and knockdown animations.
+- Victory and defeat animations.
+
+Use licensed character assets or create original procedural placeholders. If complete skeletal models are unavailable, implement simplified but animated fighters rather than displaying static capsules and calling them finished.
+
+### Movement
+Implement:
+- Forward and backward movement.
+- Lateral footwork.
+- Controlled rotation and opponent-facing logic.
+- Ring boundaries.
+- Collision-aware positioning.
+- Configurable movement acceleration and deceleration.
+- Distance-aware attacks.
+- Smooth camera tracking.
+
+Prevent players from walking through each other, leaving the ring or teleporting during ordinary movement.
+
+### Combat system
+Implement these core actions:
+- Jab.
+- Cross.
+- Left and right hook.
+- Uppercut.
+- Guard.
+- Left and right dodge.
+- Counterattack.
+- Movement and recovery.
+
+Every action must have:
+- Input validation.
+- Startup frames or time.
+- An active hit window.
+- Recovery duration.
+- Stamina cost.
+- Reach and angle requirements.
+- Cooldown or action-state restrictions where appropriate.
+
+Use animation events or deterministic time windows for attack phases. Perform hit detection against appropriate head and body zones using server-validated collision geometry or collision queries.
+
+Do not register a hit merely because a player pressed a punch button.
+
+### Stamina and balance
+Design a tunable stamina system:
+- Punches consume different amounts of stamina.
+- Defensive movement consumes stamina where appropriate.
+- Stamina regenerates during recovery.
+- Exhausted fighters have reduced offensive options.
+- Repeated attacks can be countered.
+- Well-timed defense creates openings.
+- No infinite attack loops.
+- No unavoidable infinite combos.
+
+Start with configurable, balanced values and tune them through repeated testing rather than claiming the initial values are professionally balanced.
+
+### Match rules
+Implement:
+- Pre-match countdown.
+- Configurable round duration.
+- Configurable number of rounds.
+- Health or damage representation appropriate to the game.
+- Knockdown and recovery.
+- Knockout conditions.
+- Round transitions.
+- Match completion.
+- Draw or timeout handling.
+- Server-calculated winner.
+- Rematch and return-to-lobby options.
+
+Prevent double knockouts or simultaneous end conditions from creating inconsistent results. Define a deterministic resolution rule.
+
+Add a practice mode so combat can be tested without an online opponent.
+
+## 5. IMPACT, SOUND AND CINEMATIC FEEDBACK
+
+Make combat feel powerful without compromising input responsiveness or visibility.
+
+Implement:
+- Short, configurable hit-stop.
+- Camera shake proportional to impact.
+- Distinct light, medium and heavy impact sounds.
+- Procedural or licensed impact particles.
+- Subtle hit flashes.
+- Fighter reactions.
+- Crowd ambience.
+- Round-start and round-end cues.
+- Knockdown audio and visual feedback.
+- Optional slow-motion knockout replay.
+- Smooth camera transitions.
+- Adaptive visual-effects quality.
+
+Respect reduced-motion settings and provide options to reduce flashing, shake and intense effects.
+
+Do not let camera shake, particle effects or slow motion obscure the combat state or delay critical controls.
+
+## 6. HYBRID MOBILE CONTROLLER
+
+A phone must be usable as a controller without installing a native application.
+
+### Pairing flow
+1. The game host creates a room.
+2. The server generates a cryptographically random room identifier and short-lived pairing token.
+3. Display a QR code containing the controller URL and a short-lived token, or allow manual room-code entry.
+4. The phone opens the controller page.
+5. The player explicitly joins and is assigned a player slot.
+6. The server confirms the assignment.
+7. Display controller connection status on both screens.
+8. Allow the host to start only when the required players are ready.
+
+QR codes must not expose privileged credentials or long-lived bearer tokens. Pairing tokens must expire and be single-use where practical. Rate-limit room-code guessing.
+
+### Touch controls
+Create large, thumb-friendly controls:
+- Jab.
+- Cross.
+- Hook.
+- Uppercut.
+- Guard.
+- Left dodge.
+- Right dodge.
+- Movement pad or virtual joystick.
+- Optional contextual counter indicator.
+
+Support touch cancellation, pointer capture, multi-touch, repeated-input protection and clear pressed states.
+
+The interface must not depend on hover. Prevent accidental page scrolling while interacting with the controller.
+
+### Motion controls
+Provide an optional motion-control mode using supported browser sensor APIs.
+
+Requirements:
+- Request permission only after a user gesture when required.
+- Use HTTPS in deployed environments.
+- Calibrate a neutral phone position.
+- Apply smoothing and configurable thresholds.
+- Support sensitivity adjustment.
+- Add cooldowns, hysteresis and gesture-state tracking.
+- Ignore noisy sensor readings.
+- Prevent a single movement from repeatedly triggering multiple punches.
+- Provide an immediate disable switch.
+- Fall back to touch controls if sensor access is denied or unavailable.
+
+Use phone tilt for movement, guard or dodge where suitable. Use deliberate swipe gestures for punches as a separate, configurable input method.
+
+Do not claim that ordinary phone tilt detects a real punch or accurately measures arm velocity. True punch tracking would require additional hardware or camera-based tracking.
+
+### Network handling
+- Send compact input events, not rendered images.
+- Attach sequence numbers and timestamps where appropriate.
+- Reject malformed or out-of-range inputs.
+- Apply input rate limits.
+- Track controller latency and connection status.
+- Stop continuous movement when input becomes stale.
+- Reconcile controller state after reconnecting.
+- Do not allow one phone to control both fighters.
+
+## 7. SHARED-SCREEN AND INDIVIDUAL-MOBILE MODES
+
+Both modes must use the same game rules and authoritative match service.
+
+### Mode A: Shared-screen play
+- The laptop or desktop displays the arena and both fighters.
+- Two phones independently control their assigned fighters.
+- The host can create a local room or online private room.
+- Show both player names and ready states.
+- Display a pairing QR code.
+- Support disconnect and reconnect handling.
+
+### Mode B: Individual-mobile play
+- Each player opens the game on their own phone.
+- Each phone renders the same match from an appropriate camera angle.
+- Each player receives the same authoritative match state.
+- Local input is responsive, while remote movement and combat are interpolated.
+- Provide a simplified performance mode for weaker phones.
+
+The server, not either phone, determines fighter positions, stamina, damage and match results.
+
+## 8. LOCAL WI-FI AND ONLINE MULTIPLAYER
+
+Implement two explicit connection modes.
+
+### Local Wi-Fi
+Create a genuine local-network deployment option.
+
+A desktop-hosted server may be accessible to other devices on the same Wi-Fi network if the server binds to the appropriate network interface and the firewall permits access.
+
+Requirements:
+- Display the local host address and room code.
+- Provide QR pairing using a reachable LAN address.
+- Detect unreachable or invalid addresses gracefully.
+- Explain firewall and router limitations.
+- Do not use localhost as the phone's address for a server running on another device.
+- Do not assume all routers allow device-to-device traffic.
+- Provide a manual connection alternative.
+
+A hosted website alone does not create a LAN server. If necessary, provide a separate LAN server startup command and document the difference between LAN and cloud hosting.
+
+### Online mode
+Use an internet-accessible multiplayer server with secure WebSocket connections in production.
+
+Implement:
+- Private rooms.
+- Friend invitations.
+- Room-code joining.
+- Quick matchmaking.
+- Ranked matchmaking.
+- Room readiness.
+- Disconnect handling.
+- Reconnection windows.
+- Graceful match termination.
+- Server health checks.
+
+Never silently switch from a failed online connection into fake local multiplayer.
+
+### Authoritative server
+Use a server-controlled fixed simulation tick, initially targeting 30–60 updates per second depending on measured load.
+
+The server must:
+- Validate every combat input.
+- Enforce movement and action limits.
+- Calculate hit outcomes and damage.
+- Own match timers and round transitions.
+- Track stamina and knockdowns.
+- Determine the winner.
+- Publish authoritative state updates.
+- Detect stale clients.
+- Reject impossible state transitions.
+- Record completed match results.
+
+Use client-side prediction for responsive local movement only where safe, with interpolation for remote entities and reconciliation against server state.
+
+Use lag compensation carefully. If implemented, bound rewind windows and validate historical collision state on the server.
+
+Do not promise a specific ping, player capacity or frame rate without measurement.
+
+## 9. MULTIPLAYER MESSAGE CONTRACT
+
+Define typed, versioned message schemas in the shared package.
+
+Example client-to-server messages:
+
+- `controller:join`
+- `controller:ready`
+- `input:move`
+- `input:punch`
+- `input:guard`
+- `input:dodge`
+- `match:request_start`
+- `match:request_rematch`
+- `room:leave`
+- `ping`
+
+Example server-to-client messages:
+
+- `room:joined`
+- `room:player_updated`
+- `room:ready_state`
+- `match:countdown`
+- `match:state`
+- `combat:confirmed_hit`
+- `combat:knockdown`
+- `match:round_end`
+- `match:completed`
+- `connection:reconnecting`
+- `connection:recovered`
+- `error`
+
+These are protocol examples, not permission to invent unsupported framework methods. Adapt them to the current installed Colyseus SDK and validate all messages at runtime.
+
+Every state-changing message must be authenticated, validated, rate-limited and checked against the room's current phase.
+
+Use monotonically increasing sequence numbers where appropriate. Ignore duplicate or stale actions. Never accept client-submitted damage, health, XP, ELO or winner fields as authoritative.
+
+Document the protocol, versioning rules and error codes.
+
+## 10. AUTHENTICATION AND ACCOUNT SYSTEM
+
+Use Supabase Auth for:
+- Google OAuth.
+- Email and password registration.
+- Email verification.
+- Login and logout.
+- Password reset.
+- Session persistence and refresh.
+- Authenticated profile management.
+
+If magic-link or email OTP login is included, implement it explicitly and test its email configuration.
+
+### Google OAuth setup
+Provide step-by-step instructions for:
+1. Creating a Google Cloud project.
+2. Configuring the Google OAuth consent screen.
+3. Creating the correct web OAuth client.
+4. Configuring authorized origins.
+5. Configuring the Supabase callback URL.
+6. Enabling Google as an authentication provider.
+7. Configuring development and production redirect URLs.
+8. Testing successful login, cancellation, failure and logout.
+
+Use the documented Supabase OAuth flow and supported client APIs. Do not invent OAuth credentials or claim the provider is configured without access to the actual dashboard.
+
+### Security requirements
+- Store secrets only in environment variables or a secret manager.
+- Use environment templates with placeholders.
+- Validate OAuth callback destinations.
+- Never trust client-supplied user IDs.
+- Validate authentication tokens on protected server endpoints.
+- Verify the identity of a player joining a protected account-linked match.
+- Implement rate limits for authentication-sensitive operations.
+- Do not log passwords, access tokens or refresh tokens.
+- Keep privileged database credentials server-side.
+
+Allow guest practice only if clearly separated from authenticated progression and ranked play.
+
+## 11. POSTGRESQL DATA MODEL
+
+Use Supabase PostgreSQL with version-controlled migrations.
+
+Create suitable tables with foreign keys, indexes, constraints and timestamps.
+
+### `profiles`
+- `id UUID PRIMARY KEY REFERENCES auth.users(id)`
+- `username`
+- `display_name`
+- `avatar_url`
+- `created_at`
+- `updated_at`
+
+Username rules must include uniqueness, normalization and validation.
+
+### `player_stats`
+- `user_id UUID PRIMARY KEY REFERENCES profiles(id)`
+- `matches_played`
+- `wins`
+- `losses`
+- `draws`
+- `total_knockouts`
+- `current_streak`
+- `best_streak`
+- `updated_at`
+
+All counters must be validated and updated through trusted server-side operations.
+
+### `player_progression`
+- `user_id`
+- `xp`
+- `level`
+- `currency`
+- `updated_at`
+
+Define currency as an in-game earnable value, not a real-money balance. Prevent client-side modification.
+
+### `match_records`
+- `id UUID PRIMARY KEY`
+- `mode`
+- `status`
+- `started_at`
+- `ended_at`
+- `winner_user_id`
+- `result`
+- `duration_ms`
+- `server_version`
+
+### `match_players`
+- `match_id`
+- `user_id`
+- `fighter_slot`
+- `result`
+- `damage_dealt`
+- `knockdowns`
+- `rating_before`
+- `rating_after`
+
+Use appropriate composite constraints so each player occupies a valid slot and duplicate participant records are rejected.
+
+### `player_ratings`
+- `user_id`
+- `rating`
+- `games_rated`
+- `updated_at`
+
+### `cosmetics`
+- `id`
+- `name`
+- `category`
+- `rarity`
+- `asset_key`
+- `is_available`
+
+### `player_inventory`
+- `user_id`
+- `cosmetic_id`
+- `unlocked_at`
+- `is_equipped`
+
+### `friendships`
+- `requester_id`
+- `addressee_id`
+- `status`
+- `created_at`
+- `updated_at`
+
+### `match_events`
+Use only if required for debugging, analytics or replay reconstruction. Minimize retained data and define a retention policy.
+
+Add appropriate indexes for leaderboard queries, player history, friendships and match lookups.
+
+Use database transactions or trusted server-side functions where multiple updates must succeed together.
+
+Do not store transient high-frequency game-state updates in PostgreSQL. Keep live combat state in memory on the multiplayer server and persist completed match summaries and progression.
+
+## 12. ROW-LEVEL SECURITY AND DATA INTEGRITY
+
+Enable RLS on all browser-accessible tables.
+
+Implement explicit policies:
+- Players can read public profile fields.
+- Players can update only permitted fields on their own profiles.
+- Players can read their own private statistics and inventory.
+- Players cannot directly modify wins, losses, XP, currency, rankings or match outcomes.
+- Match participants can read only the appropriate match information.
+- Friendship requests can be read and managed only by authorized participants.
+- Public leaderboard views expose only intended public fields.
+- Administrative operations are restricted to trusted server-side roles.
+
+Separate public profile data from sensitive account information.
+
+Do not expose service-role or secret keys to clients.
+
+Where the server writes privileged match results, use a narrowly scoped trusted backend operation with validated inputs, transaction safety and appropriate access controls.
+
+Write automated RLS tests covering both permitted and forbidden reads, inserts, updates and deletes for authenticated and anonymous users.
+
+Never assume that a hidden UI button is a security control.
+
+## 13. RANKED PLAY AND PROGRESSION
+
+Implement:
+- XP and player levels.
+- Match history.
+- Wins, losses and draws.
+- Win streaks.
+- Ranked rating.
+- Seasonal leaderboard support.
+- Achievements.
+- Cosmetic unlocks.
+- Fighter and glove selection.
+- Matchmaking based on rating and queue duration.
+- Anti-abuse checks for repeated collusive matches.
+
+Calculate rating changes on the trusted server after a valid completed match. Use a documented rating algorithm such as Elo as a starting point, and test edge cases.
+
+Do not reward disconnected, cancelled or invalid matches as ordinary wins.
+
+Use deterministic rules for XP awards and idempotent match-finalization operations so retries cannot grant duplicate rewards.
+
+Cosmetics must not provide unfair combat advantages in ranked mode.
+
+Avoid pay-to-win mechanics, manipulative reward timers and deceptive progression systems.
+
+## 14. AUDIO, ACCESSIBILITY AND PERFORMANCE
+
+Implement:
+- Independent music, effects and ambience volume controls.
+- A mute option.
+- Keyboard fallback controls.
+- Touch and mouse support.
+- Reduced-motion settings.
+- High-contrast UI.
+- Readable health and stamina indicators.
+- Clear connection and latency indicators.
+- Graphics quality presets.
+- Adaptive particle density.
+- Efficient asset loading.
+- Model and texture optimization.
+- Resource cleanup when leaving a match.
+- Graceful handling of unsupported WebGL features.
+
+Use original or properly licensed audio and art. Document asset licences and attribution requirements.
+
+Set performance targets, measure them on actual hardware and report results honestly. Suggested initial targets are:
+- 60 FPS on a capable desktop at the standard preset.
+- 30–60 FPS on supported phones, depending on hardware.
+- Responsive local controls.
+- No uncontrolled memory growth during repeated matches.
+
+These are targets to verify, not guaranteed results.
+
+## 15. TESTING STRATEGY
+
+Create automated tests and a manual test checklist.
+
+### Unit tests
+Test:
+- Combat action state transitions.
+- Stamina consumption and recovery.
+- Hit detection.
+- Damage calculation.
+- Guard and dodge interactions.
+- Knockdown rules.
+- Match timers.
+- Simultaneous match-end conditions.
+- XP and rating calculations.
+- Input validation.
+
+### Multiplayer integration tests
+Test:
+- Two clients joining one room.
+- Invalid room codes.
+- Duplicate player slots.
+- Rejected unauthorized messages.
+- Stale and duplicated input events.
+- Disconnect during combat.
+- Reconnection during a match.
+- Match completion and rematch.
+- Local-network connectivity.
+- Online connectivity.
+- Network latency and packet loss.
+
+### Authentication and security tests
+Test:
+- Google OAuth success and cancellation.
+- Email verification.
+- Invalid passwords.
+- Password reset.
+- Expired sessions.
+- Unauthorized database access.
+- Cross-user profile modification.
+- Direct attempts to change XP or rankings.
+- Forged match results.
+- Room-code brute-force protection.
+- Rate limits and malformed payloads.
+
+### End-to-end tests
+Using a suitable browser automation framework:
+1. Open the game.
+2. Sign in or enter guest practice.
+3. Create a room.
+4. Pair a second client.
+5. Select fighters.
+6. Start a match.
+7. Move and attack.
+8. Confirm that a valid hit affects the opponent.
+9. Finish the match.
+10. Verify that the server determines the result.
+11. Verify that the match record persists.
+12. Refresh the page and verify saved profile data.
+13. Test the rematch flow.
+
+Use test accounts and isolated test environments. Never run destructive tests against production data.
+
+## 16. DEPLOYMENT
+
+Provide complete local-development and production deployment instructions.
+
+### Local development
+- Install the supported Node.js LTS version.
+- Install dependencies from the lockfile.
+- Configure environment variables.
+- Apply database migrations.
+- Start the web client.
+- Start the game server.
+- Test two desktop browser sessions.
+- Test the phone controller over the LAN.
+- Document the firewall and network address requirements.
+
+### Production
+Deploy the web frontend to a suitable static or frontend hosting provider.
+
+Deploy the multiplayer server to a persistent Node.js hosting environment that supports WebSockets and the required networking configuration.
+
+Configure:
+- HTTPS.
+- Secure WebSocket connections.
+- Production OAuth callback URLs.
+- Database connection security.
+- Server secrets.
+- CORS and allowed origins.
+- Health checks.
+- Logging and error reporting.
+- Rate limits.
+- Database migrations.
+- Backup and recovery procedures.
+- Deployment rollback.
+- Domain and DNS configuration.
+
+Verify that the chosen host supports persistent WebSocket sessions, the necessary server process model and any required networking ports. Do not assume that every serverless or static hosting platform can run the authoritative game server.
+
+Provide a `.env.example` containing placeholder values only. Document every required variable and where it is configured.
+
+Include a cost and scaling discussion. Identify which services may have free tiers, which require account setup, and which could incur charges. Verify current provider limits rather than inventing prices.
+
+## 17. IMPLEMENTATION WORKFLOW
+
+Build the whole product specification, but work through these implementation gates.
+
+**Gate 1 — Foundation**
+- Repository and dependency setup.
+- Design system and navigation.
+- 3D scene and arena.
+- Two controllable prototype fighters.
+- Keyboard and touch input.
+- Practice-mode combat.
+
+**Gate 2 — Real gameplay**
+- Fighter animations.
+- Attack phases and hit detection.
+- Health, stamina, blocking and dodging.
+- Knockdowns and match completion.
+- Sound and impact feedback.
+
+**Gate 3 — Local multiplayer**
+- Authoritative game server.
+- Room creation.
+- QR and room-code pairing.
+- Two independent phone controllers.
+- LAN connection and reconnect handling.
+
+**Gate 4 — Online multiplayer**
+- Hosted rooms.
+- Online invitations.
+- Matchmaking.
+- State synchronization.
+- Server validation and anti-cheat checks.
+
+**Gate 5 — Accounts and persistence**
+- Google OAuth.
+- Email authentication.
+- Player profiles.
+- PostgreSQL migrations.
+- RLS and security tests.
+- Persistent match history and progression.
+
+**Gate 6 — Complete platform**
+- Ranked matches.
+- Leaderboards.
+- Cosmetics and achievements.
+- Individual-mobile mode.
+- Accessibility and performance optimization.
+
+**Gate 7 — Release**
+- Full regression tests.
+- Production deployment.
+- Environment and security verification.
+- Setup and user documentation.
+- Release checklist.
+
+After each gate, run the relevant tests, fix regressions and preserve working functionality. Continue through all gates unless an actual external dependency prevents progress.
+
+Do not stop after generating a project plan or initial homepage. Create and integrate the actual source files.
+
+## 18. FINAL ACCEPTANCE CRITERIA
+
+The product is not complete until the following are demonstrated.
+
+- [ ] The landing page and navigation work.
+- [ ] The 3D arena renders without fatal errors.
+- [ ] Two fighters can move, attack and defend.
+- [ ] Hit detection distinguishes valid and invalid attacks.
+- [ ] Stamina and damage update correctly.
+- [ ] Knockdowns and match completion work.
+- [ ] The server determines the match winner.
+- [ ] Two phones can join separate player slots using a QR code or room code.
+- [ ] Local Wi-Fi play works on a documented supported network.
+- [ ] Online play works through the deployed multiplayer server.
+- [ ] Both shared-screen and individual-mobile modes function.
+- [ ] Google OAuth works with real configured credentials.
+- [ ] Email authentication works with the configured email provider.
+- [ ] Player profiles persist after refresh and sign-in.
+- [ ] Match history and statistics persist in PostgreSQL.
+- [ ] RLS blocks unauthorized access and client-side progression manipulation.
+- [ ] Rematches and disconnect recovery work.
+- [ ] Leaderboards use trusted, persisted data.
+- [ ] Responsive layouts work on supported desktop and mobile browsers.
+- [ ] Security, integration and end-to-end tests pass.
+- [ ] Production deployment instructions are reproducible.
+- [ ] Known limitations, external setup requirements and failed tests are documented.
+
+For every criterion, provide the test name, execution result and evidence. Mark it PASS, FAIL, BLOCKED or NOT TESTED. Do not mark a feature PASS based solely on its appearance.
+
+## 19. FINAL DELIVERABLES
+
+Deliver:
+1. Complete source code.
+2. Dependency lockfile.
+3. Database migrations.
+4. RLS policies and automated security tests.
+5. Working frontend and multiplayer server.
+6. Reusable shared combat and protocol types.
+7. Environment template.
+8. Local development instructions.
+9. Google OAuth and email setup guide.
+10. LAN and online multiplayer setup guide.
+11. Deployment guide.
+12. Architecture diagram and protocol documentation.
+13. Automated tests and manual QA checklist.
+14. Asset and licence inventory.
+15. Known limitations and unresolved issues.
+16. Final acceptance-test report.
+
+At completion, explain exactly how to launch the project, which URLs to open, how to pair two phones, how to configure authentication and how to deploy the game.
+
+If a feature is blocked by missing credentials, hosting or assets, leave the implementation in the most complete testable state possible and explain the remaining action. Never invent deployment URLs, credentials, successful tests or external integrations.
+
+**BEGIN IMPLEMENTATION NOW.** Inspect the available environment and current documentation, establish the project structure, build the playable foundation, and continue through the implementation gates toward the complete product. Prioritize functional combat, secure multiplayer and real persistence over decorative complexity.

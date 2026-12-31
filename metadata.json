@@ -1,0 +1,6 @@
+{
+  "name": "ARENA RUSH — Multiplayer 3D Boxing",
+  "description": "Browser-first 3D multiplayer boxing game with authoritative server combat, QR phone controllers, shared-screen & online play, rankings, and progression.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
